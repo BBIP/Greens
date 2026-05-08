@@ -1,14 +1,18 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './Dashboard.css';
 
 function Dashboard() {
+  const { drafts, approveDraft, rejectDraft } = useAuth();
+  const navigate = useNavigate();
+
   // Mock data for B2B Buyer Dashboard
   const companyData = {
     name: '삼성전자(주)',
     totalOrders: 14,
-    totalSpent: 45000000, // 4,500만원
-    totalCo2Reduced: 12500, // 12.5 ton
-    totalCredits: 1250 // 1,250 BC
+    totalSpent: 45000000,
+    totalCo2Reduced: 12500,
+    totalCredits: 1250
   };
 
   const recentOrders = [
@@ -17,14 +21,20 @@ function Dashboard() {
     { id: 'ORD-2026-003', date: '2026-03-21', product: '생분해성 포장재 B2B 세트 x 200', amount: 2400000, status: '배송완료' },
   ];
 
+  const pendingDrafts = drafts.filter(d => d.status === 'pending');
+
+  const handleApproveAndCheckout = (draft) => {
+    approveDraft(draft.id);
+    navigate('/checkout', { state: { draft } });
+  };
+
   return (
     <div className="dashboard-page container py-12 animate-fade-in">
       <div className="dashboard-header mb-8 flex justify-between items-center">
         <div>
-          <h1 className="section-title">{companyData.name} 녹색 구매 대시보드</h1>
-          <p className="text-muted mt-2">Scope 3 공급망 탄소 배출 관리 리포트</p>
+          <h1 className="section-title">👑 {companyData.name} 관리자 대시보드</h1>
+          <p className="text-muted mt-2">Scope 3 공급망 탄소 배출 관리 및 결재 대기함</p>
         </div>
-        <Link to="/products" className="btn btn-primary">새 주문하기</Link>
       </div>
 
       <div className="metrics-grid mb-12">
@@ -59,14 +69,50 @@ function Dashboard() {
       </div>
 
       <div className="dashboard-content grid-2">
+        <div className="recent-orders glass-panel" style={{ gridColumn: '1 / -1' }}>
+          <h2 className="mb-4 text-warning">🔔 결재 대기 중인 실무자 기안 ({pendingDrafts.length}건)</h2>
+          {pendingDrafts.length === 0 ? (
+            <p className="text-muted p-4 text-center">결재 대기 중인 기안이 없습니다.</p>
+          ) : (
+            <table className="orders-table">
+              <thead>
+                <tr>
+                  <th>기안일자</th>
+                  <th>상품명</th>
+                  <th>수량</th>
+                  <th>결제 예정 금액</th>
+                  <th>목표 탄소 감축</th>
+                  <th>승인 액션</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingDrafts.map(draft => (
+                  <tr key={draft.id}>
+                    <td>{draft.date}</td>
+                    <td>{draft.productName}</td>
+                    <td>{draft.quantity}개</td>
+                    <td>{draft.totalPrice.toLocaleString()}원</td>
+                    <td className="text-success">-{draft.targetCo2}kg</td>
+                    <td>
+                      <div className="flex gap-2">
+                        <button onClick={() => handleApproveAndCheckout(draft)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>승인 및 결제</button>
+                        <button onClick={() => rejectDraft(draft.id)} className="btn btn-outline" style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', borderColor: 'var(--danger-color)', color: 'var(--danger-color)' }}>반려</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
         <div className="recent-orders glass-panel">
-          <h2 className="mb-4">최근 구매 내역</h2>
+          <h2 className="mb-4">최근 완료 구매 내역</h2>
           <table className="orders-table">
             <thead>
               <tr>
                 <th>주문일자</th>
                 <th>주문내역</th>
-                <th>결제금액</th>
                 <th>상태</th>
               </tr>
             </thead>
@@ -75,7 +121,6 @@ function Dashboard() {
                 <tr key={order.id}>
                   <td>{order.date}</td>
                   <td>{order.product}</td>
-                  <td>{order.amount.toLocaleString()}원</td>
                   <td><span className={`status-badge ${order.status === '배송완료' ? 'status-done' : 'status-pending'}`}>{order.status}</span></td>
                 </tr>
               ))}
@@ -89,9 +134,6 @@ function Dashboard() {
             <div className="chart-circle">
               <span>{companyData.totalCredits} BC</span>
             </div>
-            <p className="text-center text-muted mt-4">
-              획득한 탄소 크레딧으로 <br/>다음 구매 시 할인을 받거나,<br/>기업 ESG 평가 리포트에 반영할 수 있습니다.
-            </p>
             <button className="btn btn-outline mt-4">크레딧 전환 신청</button>
           </div>
         </div>

@@ -1,0 +1,113 @@
+.receipt-page {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.receipt-document {
+  background: white;
+  padding: 3rem;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid #333;
+}
+
+.receipt-title {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  letter-spacing: 2px;
+}
+
+.receipt-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.receipt-parties {
+  margin-bottom: 3rem;
+}
+
+.party-info {
+  width: 45%;
+  padding: 1rem;
+  background: #fdfdfd;
+  border: 1px solid #eaeaea;
+  border-radius: 4px;
+}
+
+.party-info h3 {
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+  color: var(--primary-color);
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+.party-info p {
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 2rem;
+}
+
+.receipt-table th,
+.receipt-table td {
+  padding: 1rem;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.receipt-table th {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+
+.receipt-totals {
+  margin-bottom: 2rem;
+}
+
+.totals-box {
+  width: 50%;
+  border: 2px solid #333;
+  padding: 1rem;
+  border-radius: 4px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.receipt-impact h3 {
+  color: var(--success-color);
+  margin-bottom: 0.5rem;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .navbar, .receipt-actions {
+    display: none !important;
+  }
+  .receipt-document {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+  }
+}
