@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './ProductDetail.css';
@@ -8,44 +8,105 @@ function ProductDetail() {
   const navigate = useNavigate();
   const { addDraft, role } = useAuth();
   
-  // Mock data for the specific product
-  const product = {
-    id: id || 'prod-001',
-    name: '재생 플라스틱 파렛트 (B2B용)',
-    company: '(주)에코파이',
-    price: 45000,
-    co2_reduction: 12.5,
-    cert: '환경표지인증',
-    description: '폐플라스틱을 100% 재활용하여 제작된 고강도 산업용 파렛트입니다. 기존 플라스틱 파렛트 대비 탄소 배출량을 혁신적으로 감축했습니다.',
-    credit_earned: 1.2
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(100);
+  const [targetCo2, setTargetCo2] = useState(0);
+  const [error, setError] = useState('');
+
+  // Fetch product from backend
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/products/${id}`)
+      .then(res => {
+        if (!res.ok) throw new Error("Product not found");
+        return res.json();
+      })
+      .then(data => {
+        setProduct(data);
+        setQuantity(100);
+        setTargetCo2(Number((100 * data.co2_reduction).toFixed(2)));
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Error fetching product details:', err);
+        setLoading(false);
+      });
+  }, [id]);
+
+  const validateInputs = (qty, co2) => {
+    if (qty === '' || co2 === '') {
+      setError('수량을 입력해주세요.');
+      return false;
+    }
+    if (isNaN(qty) || qty <= 0) {
+      setError('필요 구매 수량은 1개 이상이어야 합니다.');
+      return false;
+    }
+    if (qty > 1000000) {
+      setError('최대 구매 가능 수량은 1,000,000개입니다.');
+      return false;
+    }
+    setError('');
+    return true;
   };
 
-  const [quantity, setQuantity] = useState(100);
-  const [targetCo2, setTargetCo2] = useState(100 * product.co2_reduction);
-
   const handleQuantityChange = (e) => {
-    const qty = parseInt(e.target.value) || 0;
+    if (!product) return;
+    const val = e.target.value;
+    if (val === '') {
+      setQuantity('');
+      setTargetCo2('');
+      setError('수량을 입력해주세요.');
+      return;
+    }
+    const qty = parseInt(val);
     setQuantity(qty);
-    setTargetCo2(qty * product.co2_reduction);
+    const calculatedCo2 = Number((qty * product.co2_reduction).toFixed(2));
+    setTargetCo2(calculatedCo2);
+    validateInputs(qty, calculatedCo2);
   };
 
   const handleCo2Change = (e) => {
-    const co2 = parseFloat(e.target.value) || 0;
+    if (!product) return;
+    const val = e.target.value;
+    if (val === '') {
+      setQuantity('');
+      setTargetCo2('');
+      setError('목표 탄소 감축량을 입력해주세요.');
+      return;
+    }
+    const co2 = parseFloat(val);
     setTargetCo2(co2);
-    setQuantity(Math.ceil(co2 / product.co2_reduction));
+    const calculatedQty = Math.ceil(co2 / product.co2_reduction);
+    setQuantity(calculatedQty);
+    validateInputs(calculatedQty, co2);
   };
 
   const handleDraftSubmit = () => {
+    if (!product || !validateInputs(quantity, targetCo2)) return;
     addDraft({
+      productId: product.id,
       productName: product.name,
       quantity: quantity,
       targetCo2: targetCo2,
       totalPrice: quantity * product.price,
-      date: new Date().toISOString().split('T')[0],
-      status: 'pending'
     });
     navigate('/dashboard');
   };
+
+  if (loading) {
+    return <div className="container py-12 text-center text-muted">제품 상세 정보를 불러오는 중입니다...</div>;
+  }
+
+  if (!product) {
+    return (
+      <div className="container py-12 text-center">
+        <p className="text-muted mb-4">상품을 찾을 수 없습니다.</p>
+        <Link to="/products" className="btn btn-primary">카탈로그로 돌아가기</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="product-detail-page container py-12 animate-fade-in">
@@ -59,7 +120,9 @@ function ProductDetail() {
         </div>
 
         <div className="detail-info">
-          <span className="eco-badge mb-4">{product.cert} (AI 자동 검증 완료)</span>
+          <span className="eco-badge mb-4">
+            {product.cert} {product.verified && "(AI 자동 검증 완료)"}
+          </span>
           <h1 className="detail-title">{product.name}</h1>
           <p className="detail-company text-muted mb-6">{product.company}</p>
           
@@ -68,7 +131,10 @@ function ProductDetail() {
             <div className="price-value">{product.price.toLocaleString()}원 <span className="price-unit">/ 개</span></div>
           </div>
 
-          <p className="detail-desc mb-8">{product.description}</p>
+          <p className="detail-desc mb-8">
+            {product.verification_summary || 
+             "폐기물을 친환경 공법으로 재가공하여 제작된 제품입니다. 탄소 배출 저감 효과와 자원 순환 가치를 제공합니다."}
+          </p>
 
           <div className="impact-box glass-panel mb-8" style={{ border: '2px solid var(--primary-color)' }}>
             <h3 className="impact-title mb-4">🌍 B2B 대량 구매 탄소 시뮬레이터</h3>
@@ -97,6 +163,22 @@ function ProductDetail() {
               </div>
             </div>
 
+            {error && (
+              <div className="error-message" style={{
+                color: 'var(--danger)',
+                fontSize: '0.85rem',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                padding: '0.5rem 1rem',
+                borderRadius: 'var(--radius-sm)',
+                borderLeft: '4px solid var(--danger)',
+                marginBottom: '1rem',
+                fontWeight: 500,
+                textAlign: 'left'
+              }}>
+                ⚠️ {error}
+              </div>
+            )}
+
             <hr className="my-4" />
             <div className="impact-stats flex justify-between text-center mt-4">
               <div>
@@ -105,14 +187,19 @@ function ProductDetail() {
               </div>
               <div>
                 <div className="impact-label text-muted">예상 획득 탄소 크레딧</div>
-                <div className="impact-value text-primary">+{Math.floor(quantity * product.credit_earned)} BC</div>
+                <div className="impact-value text-primary">+{Math.floor(quantity * 1.2)} BC</div>
               </div>
             </div>
           </div>
 
           <div className="action-buttons flex gap-4">
             {role === 'practitioner' ? (
-              <button onClick={handleDraftSubmit} className="btn btn-primary" style={{flex: 1, padding: '1rem', fontSize: '1.1rem'}}>
+              <button 
+                onClick={handleDraftSubmit} 
+                className="btn btn-primary" 
+                style={{flex: 1, padding: '1rem', fontSize: '1.1rem'}}
+                disabled={!!error || !quantity}
+              >
                 관리자에게 기안하기 (장바구니 담기)
               </button>
             ) : (

@@ -25,3 +25,19 @@ dist-ssr
 
 # Project plans
 plan.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+backend/venv/
+.venv/
+venv/
+
+# Local databases and secrets
+backend/.env
+*.db
+*.sqlite3
+

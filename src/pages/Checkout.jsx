@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './Checkout.css';
 
 function Checkout() {
   const [isProcessing, setIsProcessing] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { getHeaders, fetchDrafts } = useAuth();
   
   const draft = location.state?.draft || {
     id: 'MOCK-DRAFT',
@@ -15,15 +17,39 @@ function Checkout() {
     targetCo2: 1250
   };
 
-  const handleCheckout = (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
     setIsProcessing(true);
     
-    // Simulate payment processing
-    setTimeout(() => {
+    const paymentMethod = e.target.paymentMethod.value;
+    const companyName = e.target.companyName.value;
+    const recipientName = e.target.recipientName.value;
+
+    try {
+      const response = await fetch(`/api/drafts/${draft.id}/checkout`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          payment_method: paymentMethod,
+          company_name: companyName,
+          recipient_name: recipientName
+        })
+      });
+
+      if (response.ok) {
+        await fetchDrafts(); // Sync drafts state
+        setIsProcessing(false);
+        navigate(`/receipt/${draft.id}`, { state: { draft, paymentMethod } });
+      } else {
+        const err = await response.json();
+        alert(`결제 처리 실패: ${err.detail || '오류 발생'}`);
+        setIsProcessing(false);
+      }
+    } catch (error) {
+      console.error('Error during checkout:', error);
+      alert('결제 통신 오류가 발생했습니다.');
       setIsProcessing(false);
-      navigate(`/receipt/${draft.id}`, { state: { draft, paymentMethod: e.target.paymentMethod.value } });
-    }, 1500);
+    }
   };
 
   return (
@@ -36,11 +62,11 @@ function Checkout() {
           <form onSubmit={handleCheckout} className="checkout-form flex-col gap-4">
             <div className="form-group">
               <label>수신 기업명 (증빙용)</label>
-              <input type="text" defaultValue="삼성전자(주)" required className="form-input" />
+              <input type="text" name="companyName" defaultValue="삼성전자(주)" required className="form-input" />
             </div>
             <div className="form-group">
               <label>담당자 성함</label>
-              <input type="text" required className="form-input" />
+              <input type="text" name="recipientName" required className="form-input" />
             </div>
             <div className="form-group">
               <label>결제 수단</label>

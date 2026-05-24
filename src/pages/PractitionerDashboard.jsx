@@ -45,7 +45,14 @@ function PractitionerDashboard() {
                     <td>
                       {draft.status === 'pending' && <span className="status-badge status-pending">결재 대기중</span>}
                       {draft.status === 'approved' && <span className="status-badge status-done">승인 완료 (결제진행)</span>}
-                      {draft.status === 'rejected' && <span className="status-badge" style={{ backgroundColor: 'var(--danger-color)', color: 'white' }}>반려됨</span>}
+                      {draft.status === 'rejected' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <span className="status-badge" style={{ backgroundColor: 'var(--danger)', color: 'white', display: 'inline-block', width: 'fit-content', textAlign: 'center' }}>반려됨</span>
+                          <span className="text-muted" style={{ fontSize: '0.75rem', whiteSpace: 'normal', wordBreak: 'break-all', maxWidth: '180px', display: 'block', lineHeight: '1.2' }}>
+                            💬 {draft.rejectionReason || '사유 미입력'}
+                          </span>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

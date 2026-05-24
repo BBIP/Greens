@@ -99,15 +99,48 @@
 }
 
 @media print {
-  body {
-    background: white;
+  @page {
+    size: A4;
+    margin: 20mm;
   }
+  
+  body {
+    background: white !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
   .navbar, .receipt-actions {
     display: none !important;
   }
+  
+  .receipt-page {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
   .receipt-document {
-    box-shadow: none;
-    border: none;
-    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .receipt-parties, .receipt-table, .receipt-totals, .receipt-impact {
+    page-break-inside: avoid;
+  }
+
+  /* Ensure colors render during print */
+  .eco-badge, .status-badge, .text-success, .text-primary, .bg-light, .impact-box {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  .bg-light {
+    background-color: #f8fafc !important;
   }
 }
