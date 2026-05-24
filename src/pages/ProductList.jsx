@@ -1,16 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './ProductList.css';
 
-const MOCK_PRODUCTS = [
-  { id: 1, name: '재생 플라스틱 파렛트', company: '(주)에코파이', price: 45000, co2_reduction: 12.5, cert: '환경표지인증' },
-  { id: 2, name: '친환경 포장재 세트', company: '그린패키징', price: 12000, co2_reduction: 3.2, cert: 'FSC 인증' },
-  { id: 3, name: '생분해성 사무용품 패키지', company: '오피스에코', price: 25000, co2_reduction: 5.0, cert: '환경성적표지' },
-  { id: 4, name: '저탄소 단열재', company: '빌드그린', price: 85000, co2_reduction: 45.0, cert: '저탄소제품' },
-];
-
 function ProductList() {
+  const [products, setProducts] = useState([]);
   const [filter, setFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    const url = filter === 'all' ? '/api/products' : `/api/products?cert=${encodeURIComponent(filter)}`;
+    fetch(url)
+      .then(res => res.json())
+      .then(data => {
+        setProducts(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Error fetching products:', err);
+        setLoading(false);
+      });
+  }, [filter]);
 
   return (
     <div className="product-list-page animate-fade-in container py-12">
@@ -21,28 +31,38 @@ function ProductList() {
             <option value="all">모든 인증</option>
             <option value="환경표지">환경표지인증</option>
             <option value="저탄소">저탄소제품</option>
+            <option value="FSC">FSC 인증</option>
+            <option value="환경성적">환경성적표지</option>
           </select>
         </div>
       </div>
 
-      <div className="product-grid">
-        {MOCK_PRODUCTS.map(product => (
-          <Link to={`/products/${product.id}`} key={product.id} className="product-card glass-panel">
-            <div className="product-image-placeholder">
-              <span>{product.name}</span>
-            </div>
-            <div className="product-info">
-              <span className="eco-badge mb-2">{product.cert} (AI 검증완료)</span>
-              <h3 className="product-name">{product.name}</h3>
-              <p className="product-company text-muted">{product.company}</p>
-              <div className="product-meta mt-4 flex justify-between items-center">
-                <span className="product-price">{product.price.toLocaleString()}원</span>
-                <span className="co2-tag text-success">-{product.co2_reduction}kg CO₂</span>
+      {loading ? (
+        <div className="text-center py-12 text-muted">제품 목록을 불러오는 중입니다...</div>
+      ) : products.length === 0 ? (
+        <div className="text-center py-12 text-muted">등록된 친환경 제품이 없습니다.</div>
+      ) : (
+        <div className="product-grid">
+          {products.map(product => (
+            <Link to={`/products/${product.id}`} key={product.id} className="product-card glass-panel">
+              <div className="product-image-placeholder">
+                <span>{product.name}</span>
               </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+              <div className="product-info">
+                <span className="eco-badge mb-2">
+                  {product.cert} {product.verified && "(AI 검증완료)"}
+                </span>
+                <h3 className="product-name">{product.name}</h3>
+                <p className="product-company text-muted">{product.company}</p>
+                <div className="product-meta mt-4 flex justify-between items-center">
+                  <span className="product-price">{product.price.toLocaleString()}원</span>
+                  <span className="co2-tag text-success">-{product.co2_reduction}kg CO₂</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
