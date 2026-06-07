@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Date
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -54,3 +54,15 @@ class CarbonCreditLog(Base):
     co2_reduced = Column(Float, nullable=False)
     credit_earned = Column(Float, nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class Certification(Base):
+    __tablename__ = "certifications"
+
+    cert_number = Column(String, primary_key=True, index=True)
+    issuer = Column(String, nullable=False)
+    cert_type = Column(String, nullable=False)
+    valid_from = Column(Date, nullable=False)
+    valid_until = Column(Date, nullable=False)
+    product_name = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="VALID")
+
