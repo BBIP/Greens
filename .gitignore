@@ -37,7 +37,7 @@ backend/venv/
 venv/
 
 # Local databases and secrets
-backend/.env
+.env
 *.db
 *.sqlite3
 
