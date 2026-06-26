@@ -1,15 +1,10 @@
-from sqlalchemy import text
-
-from app.certification.db import engine
-
-
 MOCK_CERTIFICATIONS = [
     {
         "cert_number": "EL10001",
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-01-01",
-        "valid_until": "2026-01-01",
+        "valid_until": "2027-01-01",
         "product_name": "재생 복사용지",
         "status": "VALID",
     },
@@ -18,7 +13,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-02-01",
-        "valid_until": "2026-02-01",
+        "valid_until": "2027-02-01",
         "product_name": "친환경 종이컵",
         "status": "VALID",
     },
@@ -27,7 +22,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-03-01",
-        "valid_until": "2026-03-01",
+        "valid_until": "2027-03-01",
         "product_name": "저독성 세제",
         "status": "VALID",
     },
@@ -36,8 +31,8 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-04-01",
-        "valid_until": "2026-04-01",
-        "product_name": "재활용 화장지",
+        "valid_until": "2027-04-01",
+        "product_name": "재활용 포장지",
         "status": "VALID",
     },
     {
@@ -45,8 +40,8 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-05-01",
-        "valid_until": "2026-05-01",
-        "product_name": "친환경 페인트",
+        "valid_until": "2027-05-01",
+        "product_name": "친환경 세정제",
         "status": "VALID",
     },
     {
@@ -54,7 +49,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-06-01",
-        "valid_until": "2026-06-01",
+        "valid_until": "2027-06-01",
         "product_name": "절수형 수도꼭지",
         "status": "VALID",
     },
@@ -63,7 +58,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-07-01",
-        "valid_until": "2026-07-01",
+        "valid_until": "2027-07-01",
         "product_name": "고효율 LED 조명",
         "status": "VALID",
     },
@@ -72,7 +67,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-08-01",
-        "valid_until": "2026-08-01",
+        "valid_until": "2027-08-01",
         "product_name": "친환경 바닥재",
         "status": "VALID",
     },
@@ -81,7 +76,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-09-01",
-        "valid_until": "2026-09-01",
+        "valid_until": "2027-09-01",
         "product_name": "재생 플라스틱 의자",
         "status": "VALID",
     },
@@ -90,7 +85,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
         "valid_from": "2024-10-01",
-        "valid_until": "2026-10-01",
+        "valid_until": "2027-10-01",
         "product_name": "친환경 사무용 책상",
         "status": "VALID",
     },
@@ -99,7 +94,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국자원순환산업진흥협회",
         "cert_type": "GR",
         "valid_from": "2024-01-01",
-        "valid_until": "2026-01-01",
+        "valid_until": "2027-01-01",
         "product_name": "재활용 골재",
         "status": "VALID",
     },
@@ -108,7 +103,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국자원순환산업진흥협회",
         "cert_type": "GR",
         "valid_from": "2024-02-01",
-        "valid_until": "2026-02-01",
+        "valid_until": "2027-02-01",
         "product_name": "재활용 플라스틱 원료",
         "status": "VALID",
     },
@@ -117,7 +112,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국자원순환산업진흥협회",
         "cert_type": "GR",
         "valid_from": "2024-03-01",
-        "valid_until": "2026-03-01",
+        "valid_until": "2027-03-01",
         "product_name": "재생 아스콘",
         "status": "VALID",
     },
@@ -126,7 +121,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국자원순환산업진흥협회",
         "cert_type": "GR",
         "valid_from": "2024-04-01",
-        "valid_until": "2026-04-01",
+        "valid_until": "2027-04-01",
         "product_name": "재활용 고무 블록",
         "status": "VALID",
     },
@@ -135,7 +130,7 @@ MOCK_CERTIFICATIONS = [
         "issuer": "한국자원순환산업진흥협회",
         "cert_type": "GR",
         "valid_from": "2024-05-01",
-        "valid_until": "2026-05-01",
+        "valid_until": "2027-05-01",
         "product_name": "재활용 유리 제품",
         "status": "VALID",
     },
@@ -163,7 +158,7 @@ MOCK_CERTIFICATIONS = [
         "cert_type": "환경표지",
         "valid_from": "2021-03-01",
         "valid_until": "2023-03-01",
-        "product_name": "만료된 페인트",
+        "product_name": "만료된 세정제",
         "status": "EXPIRED",
     },
     {
@@ -176,18 +171,23 @@ MOCK_CERTIFICATIONS = [
         "status": "EXPIRED",
     },
     {
-        "cert_number": "EL90005",
+        "cert_number": "EL80001",
         "issuer": "한국환경산업기술원",
         "cert_type": "환경표지",
-        "valid_from": "2021-05-01",
-        "valid_until": "2023-05-01",
-        "product_name": "만료된 바닥재",
-        "status": "EXPIRED",
+        "valid_from": "2024-01-01",
+        "valid_until": "2027-01-01",
+        "product_name": "인증 취소 봉투",
+        "status": "REVOKED",
     },
 ]
 
 
 def seed_mock_certifications():
+    # SQLAlchemy 의존성은 실제 적재 시점에만 불러와서 데이터 계약 테스트를 가볍게 유지합니다.
+    from sqlalchemy import text
+
+    from app.certification.db import engine
+
     insert_sql = text("""
         INSERT INTO certifications
         (cert_number, issuer, cert_type, valid_from, valid_until, product_name, status)
@@ -205,7 +205,7 @@ def seed_mock_certifications():
     with engine.begin() as conn:
         conn.execute(insert_sql, MOCK_CERTIFICATIONS)
 
-    print(f"Inserted mock certifications: {len(MOCK_CERTIFICATIONS)}")
+    print(f"Mock 인증 데이터 {len(MOCK_CERTIFICATIONS)}건을 적재했습니다.")
 
 
 if __name__ == "__main__":
