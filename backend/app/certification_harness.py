@@ -183,3 +183,40 @@ def evaluate_samples(samples: list[dict] | None = None, today: date | None = Non
         "confusion": {"TP": tp, "FP": fp, "FN": fn, "TN": tn},
         "details": details,
     }
+
+
+def _percent(value: float) -> str:
+    return f"{value * 100:.1f}%"
+
+
+def format_evaluation_report(report: dict) -> str:
+    """콘솔에서 바로 읽을 수 있는 한글 평가 리포트를 만든다."""
+    lines = [
+        "=== 인증 검증 하네스 평가 결과 ===",
+        f"전체 샘플 수: {report['total']}개",
+        f"정답 수: {report['correct']}개",
+        f"전체 정확도: {_percent(report['accuracy'])}",
+        f"이상징후 Precision: {_percent(report['anomaly_precision'])}",
+        f"이상징후 Recall: {_percent(report['anomaly_recall'])}",
+        f"이상징후 F1: {_percent(report['anomaly_f1'])}",
+        (
+            "혼동행렬: "
+            f"TP={report['confusion']['TP']}, "
+            f"FP={report['confusion']['FP']}, "
+            f"FN={report['confusion']['FN']}, "
+            f"TN={report['confusion']['TN']}"
+        ),
+        "",
+        "[샘플별 판정 결과]",
+    ]
+
+    for detail in report["details"]:
+        status = "성공" if detail["correct"] else "실패"
+        lines.append(
+            f"- {detail['id']} | {detail['title']} | 예상={detail['expected']} | "
+            f"판정={detail['predicted']} | {status}"
+        )
+        for reason in detail["reasons"]:
+            lines.append(f"  - 이유: {reason}")
+
+    return "\n".join(lines)

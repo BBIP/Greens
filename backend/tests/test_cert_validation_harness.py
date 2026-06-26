@@ -8,6 +8,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.certification_harness import (
     evaluate_samples,
+    format_evaluation_report,
     load_validation_samples,
     validate_extracted_certificate,
 )
@@ -46,6 +47,14 @@ class CertificationValidationHarnessTest(unittest.TestCase):
         self.assertEqual(1.0, report["anomaly_precision"])
         self.assertEqual(1.0, report["anomaly_recall"])
         self.assertEqual(1.0, report["anomaly_f1"])
+
+    def test_report_output_is_korean_and_readable(self):
+        report_text = format_evaluation_report(evaluate_samples(load_validation_samples()))
+
+        self.assertIn("인증 검증 하네스 평가 결과", report_text)
+        self.assertIn("전체 정확도", report_text)
+        self.assertIn("이상징후 F1", report_text)
+        self.assertIn("샘플별 판정 결과", report_text)
 
 
 if __name__ == "__main__":
