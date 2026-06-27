@@ -68,6 +68,24 @@ class CollectKeitiTest(unittest.TestCase):
         self.assertEqual("mock", result["source"])
         self.assertIn("Mock", result["message"])
 
+    def test_seeds_mock_without_api_call_when_data_source_is_mock(self):
+        calls = []
+
+        result = collect_from_keiti(
+            api_key="sample-api-key",
+            data_source="mock",
+            fetch_items=lambda **_: self.fail("Mock 모드에서는 API를 호출하면 안 됩니다."),
+            seed_mock=lambda: calls.append("seeded"),
+        )
+
+        self.assertEqual(["seeded"], calls)
+        self.assertEqual("mock", result["source"])
+        self.assertIn("강제", result["message"])
+
+    def test_rejects_unsupported_data_source(self):
+        with self.assertRaisesRegex(ValueError, "지원하지 않는 인증 데이터 소스"):
+            collect_from_keiti(data_source="unknown")
+
     def test_collects_api_rows_and_upserts_when_fetch_succeeds(self):
         upserted_rows = []
 

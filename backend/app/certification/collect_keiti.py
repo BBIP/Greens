@@ -148,10 +148,24 @@ def upsert_certifications(rows: list[dict]) -> None:
 
 def collect_from_keiti(
     api_key: str | None = None,
+    data_source: str | None = None,
     fetch_items=fetch_keiti_items,
     upsert_rows=upsert_certifications,
     seed_mock=seed_mock_certifications,
 ) -> dict:
+    data_source = (data_source or os.getenv("CERTIFICATION_DATA_SOURCE", "api")).strip().lower()
+
+    if data_source not in {"api", "mock"}:
+        raise ValueError(f"지원하지 않는 인증 데이터 소스입니다: {data_source}")
+
+    if data_source == "mock":
+        seed_mock()
+        return {
+            "source": "mock",
+            "count": 20,
+            "message": "Mock 강제 모드로 인증 데이터 20건을 적재했습니다.",
+        }
+
     api_key = api_key if api_key is not None else os.getenv("DATA_GO_KR_API_KEY")
 
     if not api_key or api_key == "your-data-go-kr-api-key":
