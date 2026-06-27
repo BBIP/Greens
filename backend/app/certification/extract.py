@@ -7,6 +7,8 @@ from pathlib import Path
 import fitz
 
 from app.certification.schemas import CertificateExtractedData
+from app.certification.upstage_document import parse_document
+from app.certification.upstage_llm import parse_certificate_markdown
 
 
 TYPE_MAP = {
@@ -124,13 +126,12 @@ def extract_with_rules(text: str) -> dict:
     return validated.model_dump()
 
 
-def extract(pdf_path: str) -> dict:
-    text = read_pdf_text(pdf_path)
-
-    if not text:
-        raise ValueError("No text extracted from PDF. OCR integration is required.")
-
-    return extract_with_rules(text)
+def extract(pdf_path: str, document_parser=None, llm_parser=None) -> dict:
+    """PDF를 Document Parse와 Solar Pro3 순서로 처리합니다."""
+    document_parser = document_parser or parse_document
+    llm_parser = llm_parser or parse_certificate_markdown
+    markdown = document_parser(pdf_path)
+    return llm_parser(markdown)
 
 
 if __name__ == "__main__":
