@@ -69,6 +69,25 @@ class UpstageLlmTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "YYYY-MM-DD"):
             parse_certificate_markdown("인증서", client=client)
 
+    def test_normalizes_issuer_title_and_certificate_type(self):
+        raw_result = dict(
+            EXPECTED,
+            issuer="한국환경산업기술원장",
+            cert_type="환경표지 인증서",
+        )
+
+        class RawCompletions:
+            def create(self, **kwargs):
+                content = json.dumps(raw_result, ensure_ascii=False)
+                return SimpleNamespace(
+                    choices=[SimpleNamespace(message=SimpleNamespace(content=content))]
+                )
+
+        client = FakeClient()
+        client.chat.completions = RawCompletions()
+
+        self.assertEqual(EXPECTED, parse_certificate_markdown("인증서", client=client))
+
     def test_rejects_invalid_json(self):
         client = FakeClient()
         client.chat.completions.create = lambda **kwargs: SimpleNamespace(

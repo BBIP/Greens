@@ -9,6 +9,15 @@ from app.certification.schemas import CertificateExtractedData
 DEFAULT_UPSTAGE_BASE_URL = "https://api.upstage.ai/v1"
 DEFAULT_SOLAR_MODEL = "solar-pro3"
 
+ISSUER_NORMALIZATION = {
+    "한국환경산업기술원장": "한국환경산업기술원",
+}
+
+CERT_TYPE_NORMALIZATION = {
+    "환경표지 인증서": "환경표지",
+    "환경표지인증서": "환경표지",
+}
+
 CERTIFICATE_RESPONSE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
@@ -77,4 +86,9 @@ def parse_certificate_markdown(markdown, api_key=None, model=None, client=None):
         raise ValueError("Solar Pro3 응답이 비어 있습니다.")
 
     data = json.loads(content)
+    data["issuer"] = ISSUER_NORMALIZATION.get(data.get("issuer"), data.get("issuer"))
+    data["cert_type"] = CERT_TYPE_NORMALIZATION.get(
+        data.get("cert_type"),
+        data.get("cert_type"),
+    )
     return CertificateExtractedData(**data).model_dump()
