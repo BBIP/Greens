@@ -16,7 +16,7 @@
 - Create: `backend/app/certification/upstage_document.py`
 - Create: `backend/tests/test_upstage_document.py`
 
-- [ ] **Step 1: Document Parse 실패 테스트 작성**
+- [x] **Step 1: Document Parse 실패 테스트 작성**
 
 ```python
 import sys
@@ -96,13 +96,13 @@ class UpstageDocumentTest(unittest.TestCase):
                 )
 ```
 
-- [ ] **Step 2: 테스트가 모듈 부재로 실패하는지 확인**
+- [x] **Step 2: 테스트가 모듈 부재로 실패하는지 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_document -v`
 
 Expected: `ModuleNotFoundError: No module named 'app.certification.upstage_document'`
 
-- [ ] **Step 3: 최소 Document Parse 구현 작성**
+- [x] **Step 3: 최소 Document Parse 구현 작성**
 
 ```python
 import os
@@ -149,13 +149,13 @@ def parse_document(pdf_path, api_key=None, api_url=None, post=requests.post):
     return markdown
 ```
 
-- [ ] **Step 4: Document Parse 테스트 통과 확인**
+- [x] **Step 4: Document Parse 테스트 통과 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_document -v`
 
 Expected: 3 tests, `OK`
 
-- [ ] **Step 5: 첫 번째 중간 커밋**
+- [x] **Step 5: 첫 번째 중간 커밋**
 
 ```bash
 git add backend/app/certification/upstage_document.py backend/tests/test_upstage_document.py
@@ -168,7 +168,7 @@ git commit -m "feat: Upstage Document Parse 어댑터 추가"
 - Create: `backend/app/certification/upstage_llm.py`
 - Create: `backend/tests/test_upstage_llm.py`
 
-- [ ] **Step 1: Solar JSON 파서 실패 테스트 작성**
+- [x] **Step 1: Solar JSON 파서 실패 테스트 작성**
 
 ```python
 import sys
@@ -255,13 +255,13 @@ class UpstageLlmTest(unittest.TestCase):
             parse_certificate_markdown("인증서", client=client)
 ```
 
-- [ ] **Step 2: 테스트가 모듈 부재로 실패하는지 확인**
+- [x] **Step 2: 테스트가 모듈 부재로 실패하는지 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_llm -v`
 
 Expected: `ModuleNotFoundError: No module named 'app.certification.upstage_llm'`
 
-- [ ] **Step 3: 최소 Solar Pro3 JSON Schema 파서 구현 작성**
+- [x] **Step 3: 최소 Solar Pro3 JSON Schema 파서 구현 작성**
 
 ```python
 import json
@@ -343,13 +343,13 @@ def parse_certificate_markdown(markdown, api_key=None, model=None, client=None):
     return CertificateExtractedData(**data).model_dump()
 ```
 
-- [ ] **Step 4: Solar 파서 테스트 통과 확인**
+- [x] **Step 4: Solar 파서 테스트 통과 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_llm -v`
 
 Expected: 4 tests, `OK`
 
-- [ ] **Step 5: 두 번째 중간 커밋**
+- [x] **Step 5: 두 번째 중간 커밋**
 
 ```bash
 git add backend/app/certification/upstage_llm.py backend/tests/test_upstage_llm.py
@@ -362,7 +362,7 @@ git commit -m "feat: Solar Pro3 인증서 JSON 파서 추가"
 - Modify: `backend/app/certification/extract.py`
 - Create: `backend/tests/test_upstage_extract_pipeline.py`
 
-- [ ] **Step 1: API 키 없는 파이프라인 실패 테스트 작성**
+- [x] **Step 1: API 키 없는 파이프라인 실패 테스트 작성**
 
 ```python
 import sys
@@ -409,13 +409,13 @@ class UpstageExtractPipelineTest(unittest.TestCase):
         self.assertEqual("llm", calls[1][0])
 ```
 
-- [ ] **Step 2: 새 인자를 지원하지 않아 실패하는지 확인**
+- [x] **Step 2: 새 인자를 지원하지 않아 실패하는지 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_extract_pipeline -v`
 
 Expected: `TypeError: extract() got an unexpected keyword argument 'document_parser'`
 
-- [ ] **Step 3: `extract()`를 Upstage 파이프라인으로 연결**
+- [x] **Step 3: `extract()`를 Upstage 파이프라인으로 연결**
 
 `extract_with_rules()`는 기존 하네스 호환을 위해 유지하고 `extract()`만 교체한다.
 
@@ -431,7 +431,7 @@ def extract(pdf_path, document_parser=None, llm_parser=None):
     return llm_parser(markdown)
 ```
 
-- [ ] **Step 4: 파이프라인과 전체 테스트 통과 확인**
+- [x] **Step 4: 파이프라인과 전체 테스트 통과 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_extract_pipeline -v`
 
@@ -441,7 +441,7 @@ Run: `python -m unittest discover -s backend/tests -v`
 
 Expected: 기존 테스트와 신규 테스트가 모두 `OK`
 
-- [ ] **Step 5: 세 번째 중간 커밋**
+- [x] **Step 5: 세 번째 중간 커밋**
 
 ```bash
 git add backend/app/certification/extract.py backend/tests/test_upstage_extract_pipeline.py
@@ -455,7 +455,7 @@ git commit -m "feat: Upstage 인증서 추출 파이프라인 연결"
 - Create: `backend/tests/test_upstage_integration.py`
 - Modify: `docs/superpowers/plans/2026-06-27-upstage-certificate-extraction.md`
 
-- [ ] **Step 1: 명시적으로 활성화할 때만 실행되는 통합 테스트 작성**
+- [x] **Step 1: 명시적으로 활성화할 때만 실행되는 통합 테스트 작성**
 
 ```python
 import os
@@ -495,13 +495,13 @@ class UpstageIntegrationTest(unittest.TestCase):
         )
 ```
 
-- [ ] **Step 2: 통합 테스트가 키 없이 건너뛰는지 확인**
+- [x] **Step 2: 통합 테스트가 키 없이 건너뛰는지 확인**
 
 Run: `python -m unittest backend.tests.test_upstage_integration -v`
 
 Expected: 1 test, `skipped`, 전체 명령은 `OK`
 
-- [ ] **Step 3: 환경설정 예시를 Upstage 기준으로 변경**
+- [x] **Step 3: 환경설정 예시를 Upstage 기준으로 변경**
 
 ```dotenv
 # Upstage Document Parse 및 Solar Pro3
@@ -516,7 +516,7 @@ RUN_UPSTAGE_INTEGRATION=0
 
 사용하지 않는 Clova OCR 및 OpenAI 키 예시는 제거한다. 실제 `.env`의 사용자 비밀값은 변경하지 않는다.
 
-- [ ] **Step 4: 전체 검증 실행**
+- [x] **Step 4: 전체 검증 실행**
 
 Run: `python -m unittest discover -s backend/tests -v`
 
@@ -526,7 +526,7 @@ Run: `python -m py_compile backend/app/certification/upstage_document.py backend
 
 Expected: 출력 없이 종료 코드 0
 
-- [ ] **Step 5: 계획 체크리스트 완료 처리 및 네 번째 중간 커밋**
+- [x] **Step 5: 계획 체크리스트 완료 처리 및 네 번째 중간 커밋**
 
 ```bash
 git add backend/.env.example backend/tests/test_upstage_integration.py docs/superpowers/plans/2026-06-27-upstage-certificate-extraction.md
