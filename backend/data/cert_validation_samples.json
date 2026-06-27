@@ -1,0 +1,115 @@
+[
+  {
+    "id": "sample-valid-001",
+    "title": "정상 환경표지 인증서",
+    "expected_result": "정상",
+    "registry": {
+      "cert_number": "EL-2026-0001",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경표지",
+      "valid_until": "2028-12-31",
+      "product_name": "재생 복사용지 A4",
+      "status": "VALID"
+    },
+    "extracted": {
+      "cert_number": "EL-2026-0001",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경표지",
+      "valid_until": "2028-12-31",
+      "product_name": "재생 복사용지 A4"
+    }
+  },
+  {
+    "id": "sample-expired-001",
+    "title": "만료된 저탄소제품 인증서",
+    "expected_result": "만료",
+    "registry": {
+      "cert_number": "LC-2020-0051",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "저탄소제품",
+      "valid_until": "2024-12-31",
+      "product_name": "만료 저탄소 콘크리트 샘플",
+      "status": "VALID"
+    },
+    "extracted": {
+      "cert_number": "LC-2020-0051",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "저탄소제품",
+      "valid_until": "2024-12-31",
+      "product_name": "만료 저탄소 콘크리트 샘플"
+    }
+  },
+  {
+    "id": "sample-issuer-mismatch-001",
+    "title": "발급기관 불일치 인증서",
+    "expected_result": "기관 불일치",
+    "registry": {
+      "cert_number": "HE-2026-0052",
+      "issuer": "한국에너지공단",
+      "cert_type": "고효율기자재",
+      "valid_until": "2028-12-31",
+      "product_name": "기관 불일치 고효율 조명 샘플",
+      "status": "VALID"
+    },
+    "extracted": {
+      "cert_number": "HE-2026-0052",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "고효율기자재",
+      "valid_until": "2028-12-31",
+      "product_name": "기관 불일치 고효율 조명 샘플"
+    }
+  },
+  {
+    "id": "sample-not-found-001",
+    "title": "공개 DB 등록정보 없음 인증서",
+    "expected_result": "등록정보 없음",
+    "registry": null,
+    "extracted": {
+      "cert_number": "EL-FAKE-9999",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경표지",
+      "valid_until": "2028-12-31",
+      "product_name": "등록되지 않은 친환경 복사용지"
+    }
+  },
+  {
+    "id": "sample-missing-field-001",
+    "title": "필수 항목 누락 인증서",
+    "expected_result": "필수 항목 누락",
+    "registry": {
+      "cert_number": "EPD-2026-0046",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경성적표지",
+      "valid_until": "2028-12-31",
+      "product_name": "저수세 공정 타월",
+      "status": "VALID"
+    },
+    "extracted": {
+      "cert_number": "EPD-2026-0046",
+      "issuer": "",
+      "cert_type": "환경성적표지",
+      "valid_until": "2028-12-31",
+      "product_name": "저수세 공정 타월"
+    }
+  },
+  {
+    "id": "sample-suspicious-001",
+    "title": "위조 의심 인증번호 형식",
+    "expected_result": "위조 의심",
+    "registry": {
+      "cert_number": "EL-2026-0049",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경표지",
+      "valid_until": "2028-12-31",
+      "product_name": "기관 불일치 세제 샘플",
+      "status": "VALID"
+    },
+    "extracted": {
+      "cert_number": "EL-2026-0049#COPY",
+      "issuer": "한국환경산업기술원",
+      "cert_type": "환경표지",
+      "valid_until": "2028-12-31",
+      "product_name": "기관 불일치 세제 샘플"
+    }
+  }
+]
