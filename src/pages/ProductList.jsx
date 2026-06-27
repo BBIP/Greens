@@ -8,7 +8,6 @@ function ProductList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     const url = filter === 'all' ? '/api/products' : `/api/products?cert=${encodeURIComponent(filter)}`;
     fetch(url)
       .then(res => res.json())
@@ -27,7 +26,14 @@ function ProductList() {
       <div className="flex justify-between items-center mb-8">
         <h1 className="section-title">B2B 친환경 제품 카탈로그</h1>
         <div className="filters flex gap-2">
-          <select className="filter-select glass-panel" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <select
+            className="filter-select glass-panel"
+            value={filter}
+            onChange={(e) => {
+              setLoading(true);
+              setFilter(e.target.value);
+            }}
+          >
             <option value="all">모든 인증</option>
             <option value="환경표지">환경표지인증</option>
             <option value="저탄소">저탄소제품</option>

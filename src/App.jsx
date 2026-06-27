@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import ProductList from './pages/ProductList';
@@ -7,7 +7,8 @@ import Checkout from './pages/Checkout';
 import Dashboard from './pages/Dashboard';
 import PractitionerDashboard from './pages/PractitionerDashboard';
 import Receipt from './pages/Receipt';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 
 function RoleBasedDashboard() {
   const { role } = useAuth();

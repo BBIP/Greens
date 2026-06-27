@@ -1,6 +1,5 @@
-import { createContext, useState, useContext, useEffect, useCallback } from 'react';
-
-const AuthContext = createContext();
+import { useState, useEffect, useCallback } from 'react';
+import { AuthContext } from './authStore';
 
 const DEFAULT_USERS = {
   practitioner: {
@@ -159,14 +158,22 @@ export function AuthProvider({ children }) {
   // Trigger authentication on startup or token change
   useEffect(() => {
     if (!token) {
-      authenticate(role);
+      const timer = window.setTimeout(() => {
+        authenticate(role);
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
   }, [role, token, authenticate]);
 
   // Fetch drafts when token changes
   useEffect(() => {
     if (token) {
-      fetchDrafts();
+      const timer = window.setTimeout(() => {
+        fetchDrafts();
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
   }, [token, fetchDrafts]);
 
@@ -186,8 +193,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

@@ -1,6 +1,7 @@
 import csv
 import io
 import datetime
+import math
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -15,15 +16,21 @@ router = APIRouter(prefix="/carbon", tags=["carbon"])
 @router.get("/simulate", response_model=dict)
 def simulate_carbon(
     product_id: int,
-    quantity: Optional[int] = Query(None),
-    target_co2: Optional[float] = Query(None),
+    quantity: Optional[int] = Query(None, gt=0, le=1_000_000),
+    target_co2: Optional[float] = Query(None, gt=0),
     db: Session = Depends(get_db)
 ):
+    if quantity is not None and target_co2 is not None:
+        raise HTTPException(status_code=400, detail="Provide either quantity or target_co2, not both.")
+
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
         
     co2_factor = product.co2_reduction
+    if co2_factor <= 0:
+        raise HTTPException(status_code=400, detail="Product CO2 reduction factor must be greater than 0.")
+
     price_per_unit = product.price
     credit_factor = 1.2  # 1.2 BC per unit
     
@@ -38,7 +45,7 @@ def simulate_carbon(
             "credit": credits
         }
     elif target_co2 is not None:
-        calculated_qty = max(1, int(round(target_co2 / co2_factor)))
+        calculated_qty = max(1, math.ceil(target_co2 / co2_factor))
         total_price = calculated_qty * price_per_unit
         credits = int(calculated_qty * credit_factor)
         return {
