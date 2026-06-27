@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -106,6 +107,8 @@ def fetch_keiti_items(
     api_url: str | None = None,
     page_no: int = 1,
     num_of_rows: int | None = None,
+    max_retries: int = 3,
+    retry_delay: float = 1.0,
 ) -> list[dict]:
     api_url = api_url or os.getenv("KEITI_GREEN_PRODUCT_API_URL", DEFAULT_API_URL)
     num_of_rows = num_of_rows or int(os.getenv("KEITI_API_NUM_OF_ROWS", DEFAULT_NUM_OF_ROWS))
@@ -116,9 +119,20 @@ def fetch_keiti_items(
     }
     url = f"{api_url}?{urllib.parse.urlencode(params)}"
 
-    with urllib.request.urlopen(url, timeout=20) as response:
-        payload = response.read().decode("utf-8")
-    return parse_keiti_response(payload)
+    last_exc = None
+    delay = retry_delay
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as response:
+                payload = response.read().decode("utf-8")
+            return parse_keiti_response(payload)
+        except Exception as exc:
+            last_exc = exc
+            print(f"API fetch attempt {attempt + 1}/{max_retries} failed: {exc}. Retrying in {delay}s...")
+            if attempt < max_retries - 1:
+                time.sleep(delay)
+                delay *= 2  # Exponential backoff
+    raise last_exc
 
 
 def upsert_certifications(rows: list[dict]) -> None:
@@ -152,6 +166,10 @@ def collect_from_keiti(
     fetch_items=fetch_keiti_items,
     upsert_rows=upsert_certifications,
     seed_mock=seed_mock_certifications,
+    today: date | None = None,
+    max_pages: int = 5,
+    max_retries: int = 3,
+    retry_delay: float = 1.0,
 ) -> dict:
     data_source = (data_source or os.getenv("CERTIFICATION_DATA_SOURCE", "api")).strip().lower()
 
@@ -162,8 +180,8 @@ def collect_from_keiti(
         seed_mock()
         return {
             "source": "mock",
-            "count": 20,
-            "message": "Mock 강제 모드로 인증 데이터 20건을 적재했습니다.",
+            "count": 21,
+            "message": "Mock 강제 모드로 인증 데이터 21건을 적재했습니다.",
         }
 
     api_key = api_key if api_key is not None else os.getenv("DATA_GO_KR_API_KEY")
@@ -176,16 +194,82 @@ def collect_from_keiti(
             "message": "DATA_GO_KR_API_KEY가 없어 Mock 인증 데이터를 적재했습니다.",
         }
 
+    # 최근 1개월 필터 기준 설정
+    base_date = today or date.today()
+    one_month_ago = base_date - timedelta(days=30)
+    num_of_rows = int(os.getenv("KEITI_API_NUM_OF_ROWS", DEFAULT_NUM_OF_ROWS))
+    all_normalized_rows = []
+
     try:
-        items = fetch_items(api_key=api_key)
-        rows = [normalize_keiti_item(item) for item in items]
-        upsert_rows(rows)
-        return {
-            "source": "keiti_api",
-            "count": len(rows),
-            "message": f"공공데이터 API에서 인증 데이터 {len(rows)}건을 적재했습니다.",
-        }
+        page = 1
+        while page <= max_pages:
+            print(f"Fetching KEITI API page {page}...")
+            items = fetch_items(
+                api_key=api_key,
+                api_url=None,
+                page_no=page,
+                num_of_rows=num_of_rows,
+                max_retries=max_retries,
+                retry_delay=retry_delay
+            )
+
+            if not items:
+                print(f"No items returned on page {page}. Stopping pagination.")
+                break
+
+            page_rows = []
+            for item in items:
+                try:
+                    normalized = normalize_keiti_item(item)
+                    page_rows.append(normalized)
+                except Exception as e:
+                    print(f"Failed to normalize item: {item}. Error: {e}")
+                    continue
+
+            # 최근 1개월 이내 필터링
+            recent_rows = []
+            for row in page_rows:
+                try:
+                    valid_from_date = date.fromisoformat(row["valid_from"])
+                    if valid_from_date >= one_month_ago:
+                        recent_rows.append(row)
+                except ValueError:
+                    continue
+
+            if recent_rows:
+                all_normalized_rows.extend(recent_rows)
+
+            # 조기 종료 조건 1: 반환된 아이템 수가 페이지 사이즈보다 작으면 마지막 페이지
+            if len(items) < num_of_rows:
+                print(f"Fetched {len(items)} items which is less than page size {num_of_rows}. Stopping pagination.")
+                break
+
+            # 조기 종료 조건 2: 페이지 전체에 최근 1개월 이내 데이터가 없으면 중단
+            if len(page_rows) > 0 and len(recent_rows) == 0:
+                print(f"All items on page {page} are older than 1 month. Stopping pagination.")
+                break
+
+            page += 1
+
+        # 배치 upsert 실행
+        if all_normalized_rows:
+            upsert_rows(all_normalized_rows)
+            return {
+                "source": "keiti_api",
+                "count": len(all_normalized_rows),
+                "message": f"공공데이터 API에서 최근 1개월 인증 데이터 {len(all_normalized_rows)}건을 수집 및 적재했습니다.",
+            }
+        else:
+            print("No recent certifications found in the fetched API data. Seeding mock as fallback...")
+            seed_mock()
+            return {
+                "source": "mock",
+                "count": 0,
+                "message": "API에서 최근 1개월 내의 새로운 인증 데이터를 찾지 못해 Mock 데이터를 적재했습니다.",
+            }
+
     except Exception as exc:
+        print(f"Error during API collection: {exc}. Seeding mock as fallback...")
         seed_mock()
         return {
             "source": "mock",
