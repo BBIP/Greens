@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import './Receipt.css';
 
 function Receipt() {
@@ -12,7 +12,6 @@ function Receipt() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     if (token) {
       fetch(`/api/drafts/${id}/receipt`, {
         headers: getHeaders()
@@ -47,13 +46,17 @@ function Receipt() {
             paymentMethod: fallbackPayment,
             buyerCompany: '삼성전자(주)',
             sellerCompany: 'Greens 플랫폼 (친환경 위탁)',
-            creditEarned: int(fallbackDraft.quantity * 1.2)
+            creditEarned: Math.floor(fallbackDraft.quantity * 1.2)
           });
           setLoading(false);
         });
     } else {
       // No token yet, skip loading or set default mock
-      setLoading(false);
+      const timer = window.setTimeout(() => {
+        setLoading(false);
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
   }, [id, token, getHeaders, location.state]);
 
