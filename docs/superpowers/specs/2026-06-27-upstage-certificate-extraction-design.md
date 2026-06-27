@@ -2,13 +2,13 @@
 
 ## 목적
 
-인증서 PDF를 Upstage Document Parse로 문자화하고 Solar Pro2로 고정된 6개 필드 JSON을 생성한다. 단위 테스트는 실제 API 키와 네트워크 호출 없이 실행한다.
+인증서 PDF를 Upstage Document Parse로 문자화하고 Solar Pro3로 고정된 6개 필드 JSON을 생성한다. 단위 테스트는 실제 API 키와 네트워크 호출 없이 실행한다.
 
 ## 처리 흐름
 
 1. `extract(pdf_path)`가 인증서 PDF 경로를 받는다.
 2. Upstage Document Parse 어댑터가 PDF를 전송하고 응답의 `content.markdown`을 반환한다.
-3. Solar Pro2 파서가 JSON Schema에 맞춰 문서 내용을 인증서 JSON으로 변환한다.
+3. Solar Pro3 파서가 JSON Schema에 맞춰 문서 내용을 인증서 JSON으로 변환한다.
 4. Pydantic이 필수 필드와 `YYYY-MM-DD` 날짜 형식을 검증한다.
 5. 검증된 사전 데이터를 반환한다.
 
@@ -34,7 +34,7 @@
 ## 모듈 경계
 
 - `upstage_document.py`: PDF 요청 생성, Bearer 인증, Document Parse 응답의 Markdown 추출을 담당한다.
-- `upstage_llm.py`: Markdown과 프롬프트를 Solar Pro2에 전달하고 JSON Schema 응답을 파싱한다.
+- `upstage_llm.py`: Markdown과 프롬프트를 Solar Pro3에 전달하고 JSON Schema 응답을 파싱한다.
 - `extract.py`: Document Parse와 Solar 단계를 순서대로 연결하며 외부 함수를 주입할 수 있게 한다.
 - `schemas.py`: 임태규 `validate()` 입력 계약인 6개 필드와 날짜 형식을 유지한다.
 
@@ -48,13 +48,14 @@
 - 필드: `document`, `model=document-parse`, `ocr=force`, `output_formats=['markdown']`
 - 사용 결과: `content.markdown`
 
-### Solar Pro2
+### Solar Pro3
 
 - Base URL: `https://api.upstage.ai/v1`
 - Endpoint: `/chat/completions`
-- 모델: `solar-pro2`
+- 모델: `solar-pro3`
 - OpenAI 호환 Chat Completions 클라이언트를 사용한다.
-- `response_format.type=json_schema`로 6개 필드와 추가 필드 금지를 강제한다.
+- `response_format.type=json_schema`로 6개 필드와 추가 필드 금지를 요청한다.
+- Solar Pro3의 JSON Schema 호환성은 실제 API 키 통합 테스트에서 최종 확인한다.
 - 응답 JSON을 다시 Pydantic으로 검증하여 날짜 형식까지 확인한다.
 - `https://api.upstage.ai/v2`의 Files API는 파일 업로드 전용이므로 이번 MVP 범위에서 사용하지 않는다.
 
@@ -64,7 +65,7 @@
 UPSTAGE_API_KEY=your-upstage-api-key
 UPSTAGE_DOCUMENT_PARSE_URL=https://api.upstage.ai/v1/document-digitization
 UPSTAGE_BASE_URL=https://api.upstage.ai/v1
-UPSTAGE_LLM_MODEL=solar-pro2
+UPSTAGE_LLM_MODEL=solar-pro3
 ```
 
 비밀값은 코드, `.env.example`, 로그에 기록하지 않는다.
@@ -73,8 +74,8 @@ UPSTAGE_LLM_MODEL=solar-pro2
 
 - PDF가 없으면 `FileNotFoundError`를 반환한다.
 - 필수 환경변수가 없으면 누락된 변수명을 포함한 한국어 설정 오류를 반환한다.
-- Document Parse 또는 Solar Pro2 호출 실패 시 단계명과 상태를 포함하되 API 키와 전체 문서 내용은 출력하지 않는다.
-- Document Parse의 Markdown이나 Solar Pro2 응답이 비어 있으면 명확한 한국어 오류를 반환한다.
+- Document Parse 또는 Solar Pro3 호출 실패 시 단계명과 상태를 포함하되 API 키와 전체 문서 내용은 출력하지 않는다.
+- Document Parse의 Markdown이나 Solar Pro3 응답이 비어 있으면 명확한 한국어 오류를 반환한다.
 - Solar 응답이 JSON이 아니거나 계약과 다르면 JSON 또는 Pydantic 검증 오류를 반환한다.
 
 ## 테스트 전략

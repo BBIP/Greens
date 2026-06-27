@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 인증서 PDF를 Upstage Document Parse와 Solar Pro2 JSON Schema로 처리하여 고정된 6개 필드 JSON을 반환한다.
+**Goal:** 인증서 PDF를 Upstage Document Parse와 Solar Pro3 JSON Schema로 처리하여 고정된 6개 필드 JSON을 반환한다.
 
 **Architecture:** 외부 API 경계를 Document Parse 어댑터와 Solar 파서로 분리하고 `extract()`가 두 단계를 연결한다. 모든 단위 테스트는 가짜 HTTP 응답과 가짜 LLM 클라이언트를 주입하여 API 키와 네트워크 없이 실행한다.
 
@@ -162,7 +162,7 @@ git add backend/app/certification/upstage_document.py backend/tests/test_upstage
 git commit -m "feat: Upstage Document Parse 어댑터 추가"
 ```
 
-### Task 2: Solar Pro2 JSON Schema 파서
+### Task 2: Solar Pro3 JSON Schema 파서
 
 **Files:**
 - Create: `backend/app/certification/upstage_llm.py`
@@ -251,7 +251,7 @@ class UpstageLlmTest(unittest.TestCase):
         client.chat.completions.create = lambda **kwargs: (_ for _ in ()).throw(
             RuntimeError("connection failed")
         )
-        with self.assertRaisesRegex(RuntimeError, "Solar Pro2 호출 실패"):
+        with self.assertRaisesRegex(RuntimeError, "Solar Pro3 호출 실패"):
             parse_certificate_markdown("인증서", client=client)
 ```
 
@@ -261,7 +261,7 @@ Run: `python -m unittest backend.tests.test_upstage_llm -v`
 
 Expected: `ModuleNotFoundError: No module named 'app.certification.upstage_llm'`
 
-- [ ] **Step 3: 최소 Solar Pro2 JSON Schema 파서 구현 작성**
+- [ ] **Step 3: 최소 Solar Pro3 JSON Schema 파서 구현 작성**
 
 ```python
 import json
@@ -272,7 +272,7 @@ from app.certification.schemas import CertificateExtractedData
 
 
 DEFAULT_UPSTAGE_BASE_URL = "https://api.upstage.ai/v1"
-DEFAULT_SOLAR_MODEL = "solar-pro2"
+DEFAULT_SOLAR_MODEL = "solar-pro3"
 
 CERTIFICATE_RESPONSE_FORMAT = {
     "type": "json_schema",
@@ -311,7 +311,7 @@ JSON 객체만 반환하세요. 날짜는 반드시 YYYY-MM-DD 형식이어야 �
 
 def parse_certificate_markdown(markdown, api_key=None, model=None, client=None):
     if not markdown or not markdown.strip():
-        raise ValueError("Solar Pro2에 전달할 인증서 내용이 비어 있습니다.")
+        raise ValueError("Solar Pro3에 전달할 인증서 내용이 비어 있습니다.")
 
     if client is None:
         api_key = api_key or os.getenv("UPSTAGE_API_KEY")
@@ -334,10 +334,10 @@ def parse_certificate_markdown(markdown, api_key=None, model=None, client=None):
             response_format=CERTIFICATE_RESPONSE_FORMAT,
         )
     except Exception as exc:
-        raise RuntimeError("Upstage Solar Pro2 호출 실패") from exc
+        raise RuntimeError("Upstage Solar Pro3 호출 실패") from exc
     content = response.choices[0].message.content
     if not content:
-        raise ValueError("Solar Pro2 응답이 비어 있습니다.")
+        raise ValueError("Solar Pro3 응답이 비어 있습니다.")
 
     data = json.loads(content)
     return CertificateExtractedData(**data).model_dump()
@@ -353,7 +353,7 @@ Expected: 4 tests, `OK`
 
 ```bash
 git add backend/app/certification/upstage_llm.py backend/tests/test_upstage_llm.py
-git commit -m "feat: Solar Pro2 인증서 JSON 파서 추가"
+git commit -m "feat: Solar Pro3 인증서 JSON 파서 추가"
 ```
 
 ### Task 3: End-to-End 추출 오케스트레이션
@@ -504,11 +504,11 @@ Expected: 1 test, `skipped`, 전체 명령은 `OK`
 - [ ] **Step 3: 환경설정 예시를 Upstage 기준으로 변경**
 
 ```dotenv
-# Upstage Document Parse 및 Solar Pro2
+# Upstage Document Parse 및 Solar Pro3
 UPSTAGE_API_KEY=your-upstage-api-key
 UPSTAGE_DOCUMENT_PARSE_URL=https://api.upstage.ai/v1/document-digitization
 UPSTAGE_BASE_URL=https://api.upstage.ai/v1
-UPSTAGE_LLM_MODEL=solar-pro2
+UPSTAGE_LLM_MODEL=solar-pro3
 
 # 실제 API 통합 테스트를 명시적으로 실행할 때만 1로 설정
 RUN_UPSTAGE_INTEGRATION=0
