@@ -62,7 +62,11 @@ class CollectKeitiTest(unittest.TestCase):
     def test_falls_back_to_mock_when_api_key_is_missing(self):
         calls = []
 
-        result = collect_from_keiti(api_key="", seed_mock=lambda: calls.append("seeded"))
+        result = collect_from_keiti(
+            api_key="",
+            data_source="api",
+            seed_mock=lambda: calls.append("seeded"),
+        )
 
         self.assertEqual(["seeded"], calls)
         self.assertEqual("mock", result["source"])
@@ -91,6 +95,7 @@ class CollectKeitiTest(unittest.TestCase):
 
         result = collect_from_keiti(
             api_key="sample-api-key",
+            data_source="api",
             fetch_items=lambda **_: [
                 {
                     "환경표지인증번호": "12345",
@@ -111,6 +116,7 @@ class CollectKeitiTest(unittest.TestCase):
 
         result = collect_from_keiti(
             api_key="sample-api-key",
+            data_source="api",
             fetch_items=lambda **_: (_ for _ in ()).throw(RuntimeError("API 오류")),
             seed_mock=lambda: calls.append("seeded"),
         )
