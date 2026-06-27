@@ -179,6 +179,15 @@ MOCK_CERTIFICATIONS = [
         "product_name": "인증 취소 봉투",
         "status": "REVOKED",
     },
+    {
+        "cert_number": "EL13982",
+        "issuer": "한국환경산업기술원",
+        "cert_type": "환경표지",
+        "valid_from": "2024-06-30",
+        "valid_until": "2027-06-29",
+        "product_name": "화장지",
+        "status": "VALID",
+    },
 ]
 
 

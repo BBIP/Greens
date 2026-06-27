@@ -27,6 +27,24 @@ class CertificationMockSeedContractTest(unittest.TestCase):
                 )
                 self.assertIn(row["status"], {"VALID", "EXPIRED", "REVOKED"})
 
+    def test_contains_real_environment_label_sample(self):
+        row = next(
+            (item for item in MOCK_CERTIFICATIONS if item["cert_number"] == "EL13982"),
+            None,
+        )
+        self.assertEqual(
+            {
+                "cert_number": "EL13982",
+                "issuer": "한국환경산업기술원",
+                "cert_type": "환경표지",
+                "valid_from": "2024-06-30",
+                "valid_until": "2027-06-29",
+                "product_name": "화장지",
+                "status": "VALID",
+            },
+            row,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
