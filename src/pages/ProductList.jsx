@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../api';
 import './ProductList.css';
 
 function ProductList() {
@@ -8,8 +9,8 @@ function ProductList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const url = filter === 'all' ? '/api/products' : `/api/products?cert=${encodeURIComponent(filter)}`;
-    fetch(url)
+    const path = filter === 'all' ? '/api/products' : `/api/products?cert=${encodeURIComponent(filter)}`;
+    fetch(apiUrl(path))
       .then(res => res.json())
       .then(data => {
         setProducts(data);

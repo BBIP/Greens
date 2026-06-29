@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { apiUrl } from '../api';
 import './Receipt.css';
 
 function Receipt() {
@@ -13,7 +14,7 @@ function Receipt() {
 
   useEffect(() => {
     if (token) {
-      fetch(`/api/drafts/${id}/receipt`, {
+      fetch(apiUrl(`/api/drafts/${id}/receipt`), {
         headers: getHeaders()
       })
         .then(res => {

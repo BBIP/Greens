@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { apiUrl } from '../api';
 import './ProductDetail.css';
 
 function ProductDetail() {
@@ -16,7 +17,7 @@ function ProductDetail() {
 
   // Fetch product from backend
   useEffect(() => {
-    fetch(`/api/products/${id}`)
+    fetch(apiUrl(`/api/products/${id}`))
       .then(res => {
         if (!res.ok) throw new Error("Product not found");
         return res.json();
