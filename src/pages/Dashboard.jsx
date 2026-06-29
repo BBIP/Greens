@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { apiUrl } from '../api';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -24,7 +25,7 @@ function Dashboard() {
 
   useEffect(() => {
     if (token) {
-      fetch('/api/carbon/stats', {
+      fetch(apiUrl('/api/carbon/stats'), {
         headers: getHeaders()
       })
         .then(res => {
@@ -65,7 +66,7 @@ function Dashboard() {
 
   const handleDownloadReport = async () => {
     try {
-      const response = await fetch('/api/carbon/download-report', {
+      const response = await fetch(apiUrl('/api/carbon/download-report'), {
         headers: getHeaders()
       });
       if (response.ok) {
