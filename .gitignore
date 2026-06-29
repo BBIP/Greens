@@ -41,3 +41,6 @@ venv/
 *.db
 *.sqlite3
 
+# Isolated agent worktrees
+.worktrees/
+
