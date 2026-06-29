@@ -47,4 +47,5 @@ venv/
 # Local deployment and package-manager state
 .vercel/
 .npm-cache/
+.pip-cache/
 
