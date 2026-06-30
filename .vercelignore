@@ -1,0 +1,7 @@
+backend
+docs
+tmp
+.worktrees
+.npm-cache
+.pip-cache
+.env*

@@ -1,6 +1,6 @@
-import { createContext, useState, useContext, useEffect, useCallback } from 'react';
-
-const AuthContext = createContext();
+import { useState, useEffect, useCallback } from 'react';
+import { apiUrl } from '../api';
+import { AuthContext } from './authStore';
 
 const DEFAULT_USERS = {
   practitioner: {
@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
   const fetchDrafts = useCallback(async () => {
     if (!token) return;
     try {
-      const response = await fetch('/api/drafts', {
+      const response = await fetch(apiUrl('/api/drafts'), {
         headers: getHeaders()
       });
       if (response.ok) {
@@ -53,7 +53,7 @@ export function AuthProvider({ children }) {
     const credentials = DEFAULT_USERS[targetRole];
     try {
       // 1. Try to login
-      let loginRes = await fetch('/api/auth/login', {
+      let loginRes = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -64,14 +64,14 @@ export function AuthProvider({ children }) {
 
       // 2. If login fails, register first then login
       if (!loginRes.ok) {
-        const registerRes = await fetch('/api/auth/register', {
+        const registerRes = await fetch(apiUrl('/api/auth/register'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(credentials)
         });
         
         if (registerRes.ok) {
-          loginRes = await fetch('/api/auth/login', {
+          loginRes = await fetch(apiUrl('/api/auth/login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -104,7 +104,7 @@ export function AuthProvider({ children }) {
   // Create a draft (practitioner only)
   const addDraft = async (draftData) => {
     try {
-      const response = await fetch('/api/drafts', {
+      const response = await fetch(apiUrl('/api/drafts'), {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({
@@ -128,7 +128,7 @@ export function AuthProvider({ children }) {
   // Approve a draft (admin only)
   const approveDraft = async (id) => {
     try {
-      const response = await fetch(`/api/drafts/${id}/approve`, {
+      const response = await fetch(apiUrl(`/api/drafts/${id}/approve`), {
         method: 'POST',
         headers: getHeaders()
       });
@@ -143,7 +143,7 @@ export function AuthProvider({ children }) {
   // Reject a draft (admin only)
   const rejectDraft = async (id, reason) => {
     try {
-      const response = await fetch(`/api/drafts/${id}/reject`, {
+      const response = await fetch(apiUrl(`/api/drafts/${id}/reject`), {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({ reason: reason || '사유 미입력' })
@@ -159,14 +159,22 @@ export function AuthProvider({ children }) {
   // Trigger authentication on startup or token change
   useEffect(() => {
     if (!token) {
-      authenticate(role);
+      const timer = window.setTimeout(() => {
+        authenticate(role);
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
   }, [role, token, authenticate]);
 
   // Fetch drafts when token changes
   useEffect(() => {
     if (token) {
-      fetchDrafts();
+      const timer = window.setTimeout(() => {
+        fetchDrafts();
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
   }, [token, fetchDrafts]);
 
@@ -186,8 +194,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

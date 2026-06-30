@@ -1,6 +1,7 @@
 import csv
 import io
 import datetime
+import math
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -15,17 +16,32 @@ router = APIRouter(prefix="/carbon", tags=["carbon"])
 @router.get("/simulate", response_model=dict)
 def simulate_carbon(
     product_id: int,
-    quantity: Optional[int] = Query(None),
-    target_co2: Optional[float] = Query(None),
+    quantity: Optional[int] = Query(None, gt=0, le=1_000_000),
+    target_co2: Optional[float] = Query(None, gt=0),
     db: Session = Depends(get_db)
 ):
+    if quantity is not None and target_co2 is not None:
+        raise HTTPException(status_code=400, detail="Provide either quantity or target_co2, not both.")
+
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
         
     co2_factor = product.co2_reduction
+    if co2_factor <= 0:
+        raise HTTPException(status_code=400, detail="Product CO2 reduction factor must be greater than 0.")
+
     price_per_unit = product.price
-    credit_factor = 1.2  # 1.2 BC per unit
+    credit_factor = 1.2  # 상품 1개당 1.2 BC 적립
+    carbon_data = {
+        "factor": product.carbon_factor or product.co2_reduction,
+        "unit": product.carbon_factor_unit or "kgCO2e/개 감축",
+        "sourceId": product.carbon_factor_source_id,
+        "sourceName": product.carbon_source_name,
+        "sourceVersion": product.carbon_source_version,
+        "sourcePriority": product.carbon_source_priority,
+        "estimationNote": product.carbon_estimation_note or "플랫폼 기본 추정치",
+    }
     
     if quantity is not None:
         calculated_co2 = round(quantity * co2_factor, 2)
@@ -35,20 +51,24 @@ def simulate_carbon(
             "quantity": quantity,
             "targetCo2": calculated_co2,
             "totalPrice": total_price,
-            "credit": credits
+            "credit": credits,
+            # 계산 결과가 어떤 탄소계수와 출처 버전에서 나왔는지 함께 반환한다.
+            "carbonData": carbon_data,
         }
     elif target_co2 is not None:
-        calculated_qty = max(1, int(round(target_co2 / co2_factor)))
+        calculated_qty = max(1, math.ceil(target_co2 / co2_factor))
         total_price = calculated_qty * price_per_unit
         credits = int(calculated_qty * credit_factor)
         return {
             "quantity": calculated_qty,
             "targetCo2": target_co2,
             "totalPrice": total_price,
-            "credit": credits
+            "credit": credits,
+            # 계산 결과가 어떤 탄소계수와 출처 버전에서 나왔는지 함께 반환한다.
+            "carbonData": carbon_data,
         }
     else:
-        raise HTTPException(status_code=400, detail="Either quantity or target_co2 must be provided.")
+        raise HTTPException(status_code=400, detail="구매 수량 또는 목표 탄소 감축량 중 하나는 반드시 입력해야 합니다.")
 
 @router.get("/stats", response_model=dict)
 def get_carbon_stats(

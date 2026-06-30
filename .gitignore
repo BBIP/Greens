@@ -37,7 +37,15 @@ backend/venv/
 venv/
 
 # Local databases and secrets
-backend/.env
+.env
 *.db
 *.sqlite3
+
+# Isolated agent worktrees
+.worktrees/
+
+# Local deployment and package-manager state
+.vercel/
+.npm-cache/
+.pip-cache/
 

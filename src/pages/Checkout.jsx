@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+import { apiUrl } from '../api';
 import './Checkout.css';
 
 function Checkout() {
@@ -26,7 +27,7 @@ function Checkout() {
     const recipientName = e.target.recipientName.value;
 
     try {
-      const response = await fetch(`/api/drafts/${draft.id}/checkout`, {
+      const response = await fetch(apiUrl(`/api/drafts/${draft.id}/checkout`), {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({

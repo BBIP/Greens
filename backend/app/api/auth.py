@@ -11,9 +11,7 @@ from ..database import get_db
 from ..models import User
 
 # JWT config
-JWT_SECRET = os.getenv("JWT_SECRET")
-if not JWT_SECRET:
-    raise RuntimeError("JWT_SECRET environment variable is not set. Please check backend/.env file.")
+JWT_SECRET = os.getenv("JWT_SECRET", "super-secret-key-change-me-at-least-32-chars")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
